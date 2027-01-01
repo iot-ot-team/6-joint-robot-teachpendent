@@ -1,0 +1,1 @@
+/home/lgbot/6-joint-robot (copy)/build/six_joint_moveit_config/ament_cmake_environment_hooks/local_setup.zsh

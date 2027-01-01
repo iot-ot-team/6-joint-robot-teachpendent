@@ -1,0 +1,1 @@
+/home/lgbot/6-joint-robot (copy)/src/six_joint_moveit_config/launch/moveit.launch.py

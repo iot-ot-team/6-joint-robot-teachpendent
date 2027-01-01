@@ -1,8 +1,6 @@
 <<<<<<< HEAD
 
 # ROS 2 build directories
-build/
-install/
 log/
 
 # Python generated files
