@@ -94,7 +94,7 @@ ros2 launch six_joint_moveit_config moveit.launch.py
 This launch starts MoveGroup only by default for stability. To opt in to RViz:
 
 ```bash
-ros2 launch six_joint_moveit_config moveit.launch.py rviz_enabled:=true
+ros2 launch six_joint_moveit_config moveit.launch.py rviz_enabled:=false
 ```
 
 Wait for RViz to open and MoveIt to report:
@@ -293,8 +293,7 @@ The sample sequence is:
 
 ```text
 MoveJ home
-WaitInput cycle_permit=true, timeout=10 s
-MoveJ approach_pick
+MoveL approach_pick
 MoveL pick
 SetOutput gripper=true
 Wait 1 s
@@ -310,10 +309,12 @@ MoveJ home
 Before running:
 
 1. Set a reduced speed.
-2. Check `cycle_permit` in **Installation** or provide the input by service.
-3. Start with the robot at `home`.
-4. Confirm every waypoint is reachable and collision-free.
-5. Press **Play** only after the scene is clear.
+2. Start with the robot at `home`.
+3. Confirm every waypoint is reachable and collision-free.
+4. Press **Play** only after the scene is clear.
+
+When Play starts, the pendant automatically opens the gripper and resets
+`pick_object` to `(-0.391, -0.411, 0.030) m`.
 
 The gripper close command moves `pick_object` with the gripper frame and
 open releases it in place.

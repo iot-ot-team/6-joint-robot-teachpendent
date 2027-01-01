@@ -44,6 +44,7 @@ class RosWorker(QThread):
         self._stop_requested = Event()
         self._joint_positions = {}
         self._tcp_quaternion = None
+        self._tcp_pose = None
         self._last_transform_error = None
         self._jog_lock = Lock()
         self._motion_lock = Lock()
@@ -209,6 +210,10 @@ class RosWorker(QThread):
     def tcp_quaternion(self):
         return self._tcp_quaternion
 
+    @property
+    def tcp_pose(self):
+        return self._tcp_pose
+
     def move_to_joint_target(self, joint_positions, speed_scale):
         joint_positions = tuple(joint_positions)
         if len(joint_positions) != len(self.JOINT_NAMES):
@@ -349,6 +354,45 @@ class RosWorker(QThread):
             self._publish_gripper_state()
             self._publish_gazebo_gripper_command(value)
 
+    def reset_pick_object(self):
+        self._set_pick_object_pose(
+            (-0.391, -0.411, 0.030),
+            (0.0, 0.0, 0.0, 1.0),
+        )
+
+    def _set_pick_object_pose(self, position, orientation):
+        x, y, z = position
+        qx, qy, qz, qw = orientation
+        request = (
+            'name: "pick_object" '
+            f'position: {{x: {x:.4f} y: {y:.4f} z: {z:.4f}}} '
+            f'orientation: {{x: {qx:.6f} y: {qy:.6f} '
+            f'z: {qz:.6f} w: {qw:.6f}}}'
+        )
+        try:
+            subprocess.run(
+                [
+                    'ign',
+                    'service',
+                    '-s',
+                    '/world/empty/set_pose',
+                    '--reqtype',
+                    'ignition.msgs.Pose',
+                    '--reptype',
+                    'ignition.msgs.Boolean',
+                    '--timeout',
+                    '1000',
+                    '--req',
+                    request,
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=2.0,
+                check=False,
+            )
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            pass
+
     def set_simulated_input(self, name, value):
         self._simulated_io.set_input(name, value)
 
@@ -383,6 +427,11 @@ class RosWorker(QThread):
             publisher.publish(Empty())
         except RCLError:
             pass
+        if not closed:
+            self._set_pick_object_pose(
+                (-0.25, -0.411, 0.030),
+                (0.0, 0.0, 0.0, 1.0),
+            )
 
     def _gazebo_gripper_state_callback(self, message):
         _gazebo_state = message.data.strip().lower()
@@ -398,36 +447,10 @@ class RosWorker(QThread):
             return
         translation = transform.transform.translation
         rotation = transform.transform.rotation
-        request = (
-            'name: "pick_object" '
-            f'position: {{x: {translation.x:.4f} y: {translation.y:.4f} '
-            f'z: {translation.z:.4f}}} '
-            f'orientation: {{x: {rotation.x:.6f} y: {rotation.y:.6f} '
-            f'z: {rotation.z:.6f} w: {rotation.w:.6f}}}'
+        self._set_pick_object_pose(
+            (translation.x, translation.y, translation.z),
+            (rotation.x, rotation.y, rotation.z, rotation.w),
         )
-        try:
-            subprocess.run(
-                [
-                    'ign',
-                    'service',
-                    '-s',
-                    '/world/empty/set_pose',
-                    '--reqtype',
-                    'ignition.msgs.Pose',
-                    '--reptype',
-                    'ignition.msgs.Boolean',
-                    '--timeout',
-                    '500',
-                    '--req',
-                    request,
-                ],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=1.0,
-                check=False,
-            )
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            pass
 
     def _publish_gripper_state(self):
         if self._gripper_state_publisher is None:
@@ -654,6 +677,7 @@ class RosWorker(QThread):
                 pitch,
                 yaw,
             )
+            self._tcp_pose = pose
             self._tcp_quaternion = (
                 rotation.x,
                 rotation.y,
@@ -666,6 +690,7 @@ class RosWorker(QThread):
         except TransformException as exc:
             error = str(exc)
             self._tcp_quaternion = None
+            self._tcp_pose = None
             if error != self._last_transform_error:
                 self.status_changed.emit(f'TCP feedback unavailable: {error}')
                 self._last_transform_error = error

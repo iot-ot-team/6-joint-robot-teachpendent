@@ -6,13 +6,7 @@
       "waypoint": "home"
     },
     {
-      "type": "WaitInput",
-      "name": "cycle_permit",
-      "value": true,
-      "timeout": 10.0
-    },
-    {
-      "type": "MoveJ",
+      "type": "MoveL",
       "waypoint": "approach_pick"
     },
     {
@@ -33,7 +27,7 @@
       "waypoint": "retreat_pick"
     },
     {
-      "type": "MoveJ",
+      "type": "MoveL",
       "waypoint": "approach_place"
     },
     {

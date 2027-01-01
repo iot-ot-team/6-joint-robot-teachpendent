@@ -559,5 +559,5 @@ until a tester records a result and supporting evidence.
 
 The included `sample_pick_place.json` is loaded from **Program → Load**. Teach
 the listed waypoints first, as described in [SOP.md](SOP.md). The sample uses
-the simulated `cycle_permit` and `gripper` I/O. Gripper close moves the
-`pick_object` model with the gripper frame; open releases it.
+the `gripper` I/O. Starting Play resets `pick_object` and opens the gripper.
+Gripper close moves the object with the gripper frame; open releases it.

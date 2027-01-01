@@ -48,6 +48,7 @@ class TeachPendant(QMainWindow):
         self.motion_controls = []
         self.waypoint_edit_controls = []
         self.waypoint_store = WaypointStore()
+        self._seed_pick_place_waypoints()
         self.program_nodes = []
         self.simulated_outputs = {}
         self.speed_slider = QSlider(Qt.Orientation.Horizontal)
@@ -107,6 +108,7 @@ class TeachPendant(QMainWindow):
         )
         QApplication.instance().installEventFilter(self)
         self._feedback_timer = QTimer(self)
+        self._feedback_timer.timeout.connect(self._poll_worker_feedback)
         self._feedback_timer.timeout.connect(self._check_feedback_stale)
         self._feedback_timer.start(250)
         self._program_timer = QTimer(self)
@@ -429,6 +431,8 @@ class TeachPendant(QMainWindow):
         if not self.program_nodes:
             self.program_state_label.setText('Program state: no commands')
             return
+        self.ros_worker.reset_pick_object()
+        self.ros_worker.set_simulated_output('gripper', False)
         self._program_speed_scale = self.speed_slider.value() / 100.0
         try:
             if not self.program_engine.start(self.program_nodes):
@@ -602,6 +606,32 @@ class TeachPendant(QMainWindow):
         if current is not None:
             self.waypoint_name.setText(current.text())
 
+    def _seed_pick_place_waypoints(self):
+        quaternion = (0.9108023242895531, 0.41284071937246847,
+                      0.001155127305618173, -0.0005763485737203604)
+        waypoints = (
+            ('home', (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+             (-0.5826923841204807, -0.41141493009656044, 0.20833254130629925),
+             quaternion),
+            ('approach_pick', (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+             (-0.391, -0.411, 0.16), quaternion),
+            ('pick', (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+             (-0.391, -0.411, 0.09), quaternion),
+            ('retreat_pick', (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+             (-0.391, -0.411, 0.18), quaternion),
+            ('approach_place', (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+             (-0.25, -0.411, 0.16), quaternion),
+            ('place', (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+             (-0.25, -0.411, 0.09), quaternion),
+            ('retreat_place', (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+             (-0.25, -0.411, 0.18), quaternion),
+        )
+        for name, joints, position, orientation in waypoints:
+            try:
+                self.waypoint_store.add(name, joints, position, orientation)
+            except ValueError:
+                pass
+
     def _current_waypoint_feedback(self):
         if not self._has_fresh_feedback() or self._latest_tcp_pose is None:
             self.waypoint_status.setText('Fresh joint and TCP feedback is required')
@@ -743,6 +773,12 @@ class TeachPendant(QMainWindow):
             return
         if monotonic() - self._last_feedback_at > 1.0:
             self.robot_status.setText('Robot status: STALE feedback')
+
+    def _poll_worker_feedback(self):
+        positions = dict(getattr(self.ros_worker, '_joint_positions', {}))
+        pose = self.ros_worker.tcp_pose
+        if positions or pose is not None:
+            self._update_feedback(positions, pose)
 
     def _append_log(self, message):
         self.log_view.append(message)
