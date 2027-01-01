@@ -2,11 +2,15 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from moveit_configs_utils import MoveItConfigsBuilder
 
 
 def generate_launch_description():
+    rviz_enabled = LaunchConfiguration('rviz_enabled')
     description_share = get_package_share_directory('six_joint_description')
     config_share = get_package_share_directory('six_joint_moveit_config')
     bringup_share = get_package_share_directory('six_joint_bringup')
@@ -41,7 +45,17 @@ def generate_launch_description():
         name='moveit_rviz',
         output='screen',
         arguments=['-d', os.path.join(config_share, 'config', 'moveit.rviz')],
-        parameters=[moveit_config.to_dict(), {'use_sim_time': True}]
+        parameters=[moveit_config.to_dict(), {'use_sim_time': True}],
+        condition=IfCondition(rviz_enabled),
     )
 
-    return LaunchDescription([move_group, rviz])
+    return LaunchDescription([
+        DeclareLaunchArgument(
+            'rviz_enabled',
+            default_value='true',
+            description='Start RViz with MoveGroup',
+        ),
+        SetEnvironmentVariable(name='QT_QPA_PLATFORM', value='xcb'),
+        move_group,
+        rviz,
+    ])

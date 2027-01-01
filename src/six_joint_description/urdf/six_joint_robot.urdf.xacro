@@ -14,8 +14,7 @@
        it anticlockwise seen from above.
        ========================================================= -->
 
-  <!-- file:// prefix: RViz cannot load a bare absolute path (Gazebo can) -->
-  <xacro:arg name="mesh_dir" default="file://$(find six_joint_description)/meshes"/>
+  <xacro:arg name="mesh_dir" default="package://six_joint_description/meshes"/>
   <xacro:arg name="controllers_file" default=""/>
 
   <material name="base_dark"><color rgba="0.20 0.23 0.26 1.0"/></material>
@@ -235,37 +234,67 @@
     <origin xyz="0.000125723 0.000272385 -0.096300000" rpy="3.141592654 0.000000000 0.000000000"/>
   </joint>
 
+  <link name="gripper_link">
+    <visual>
+      <origin xyz="0.594643859 0.397720703 -0.163842197" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://six_joint_description/meshes/part_gripper.stl"
+          scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="flange_metal"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.05" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.06 0.06 0.09"/>
+      </geometry>
+    </collision>
+    <xacro:approx_inertial mass="0.5" inertia="0.005"
+      xyz="0 0 -0.05"/>
+  </link>
+  <joint name="gripper_fixed_joint" type="fixed">
+    <parent link="tool0"/>
+    <child link="gripper_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
   <ros2_control name="GazeboSimSystem" type="system">
     <hardware>
       <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
     <joint name="shoulder_pan_joint">
       <command_interface name="position"/>
+      <command_interface name="velocity"/>
       <state_interface name="position"/>
       <state_interface name="velocity"/>
     </joint>
     <joint name="shoulder_lift_joint">
       <command_interface name="position"/>
+      <command_interface name="velocity"/>
       <state_interface name="position"/>
       <state_interface name="velocity"/>
     </joint>
     <joint name="elbow_joint">
       <command_interface name="position"/>
+      <command_interface name="velocity"/>
       <state_interface name="position"/>
       <state_interface name="velocity"/>
     </joint>
     <joint name="wrist_1_joint">
       <command_interface name="position"/>
+      <command_interface name="velocity"/>
       <state_interface name="position"/>
       <state_interface name="velocity"/>
     </joint>
     <joint name="wrist_2_joint">
       <command_interface name="position"/>
+      <command_interface name="velocity"/>
       <state_interface name="position"/>
       <state_interface name="velocity"/>
     </joint>
     <joint name="wrist_3_joint">
       <command_interface name="position"/>
+      <command_interface name="velocity"/>
       <state_interface name="position"/>
       <state_interface name="velocity"/>
     </joint>
@@ -274,6 +303,15 @@
   <gazebo>
     <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
       <parameters>$(arg controllers_file)</parameters>
+    </plugin>
+    <plugin filename="ignition-gazebo-detachable-joint-system"
+      name="ignition::gazebo::systems::DetachableJoint">
+      <parent_link>wrist_3_link</parent_link>
+      <child_model>pick_object</child_model>
+      <child_link>link</child_link>
+      <attach_topic>/pick_object/attach</attach_topic>
+      <detach_topic>/pick_object/detach</detach_topic>
+      <output_topic>/pick_object/state</output_topic>
     </plugin>
   </gazebo>
 

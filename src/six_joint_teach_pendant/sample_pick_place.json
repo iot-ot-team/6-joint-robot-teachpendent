@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "commands": [
+    {
+      "type": "MoveJ",
+      "waypoint": "home"
+    },
+    {
+      "type": "WaitInput",
+      "name": "cycle_permit",
+      "value": true,
+      "timeout": 10.0
+    },
+    {
+      "type": "MoveJ",
+      "waypoint": "approach_pick"
+    },
+    {
+      "type": "MoveL",
+      "waypoint": "pick"
+    },
+    {
+      "type": "SetOutput",
+      "name": "gripper",
+      "value": true
+    },
+    {
+      "type": "Wait",
+      "duration": 1.0
+    },
+    {
+      "type": "MoveL",
+      "waypoint": "retreat_pick"
+    },
+    {
+      "type": "MoveJ",
+      "waypoint": "approach_place"
+    },
+    {
+      "type": "MoveL",
+      "waypoint": "place"
+    },
+    {
+      "type": "SetOutput",
+      "name": "gripper",
+      "value": false
+    },
+    {
+      "type": "Wait",
+      "duration": 1.0
+    },
+    {
+      "type": "MoveL",
+      "waypoint": "retreat_place"
+    },
+    {
+      "type": "MoveJ",
+      "waypoint": "home"
+    }
+  ]
+}
