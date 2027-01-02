@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "commands": [
+    {
+      "type": "MoveL",
+      "waypoint": "home1"
+    },
+    {
+      "type": "MoveJ",
+      "waypoint": "home to pick_start"
+    },
+    {
+      "type": "MoveL",
+      "waypoint": "gotopick"
+    },
+    {
+      "type": "SetOutput",
+      "name": "gripper",
+      "value": false
+    },
+    {
+      "type": "SetOutput",
+      "name": "gripper",
+      "value": true
+    },
+    {
+      "type": "MoveL",
+      "waypoint": "picktoup"
+    },
+    {
+      "type": "MoveJ",
+      "waypoint": "home"
+    },
+    {
+      "type": "MoveL",
+      "waypoint": "home"
+    },
+    {
+      "type": "SetOutput",
+      "name": "gripper",
+      "value": false
+    },
+    {
+      "type": "MoveL",
+      "waypoint": "pickuptodrop"
+    },
+    {
+      "type": "MoveJ",
+      "waypoint": "home1"
+    }
+  ]
+}

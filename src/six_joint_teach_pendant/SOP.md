@@ -35,6 +35,11 @@ during one run.
 
 Open Terminal 1.
 
+Before starting, stop only previously started Gazebo launch terminals for the
+same domain/partition. Do not launch Gazebo twice in the same session. The
+controller spawners load the joint-state broadcaster, arm controller, and
+velocity controller sequentially.
+
 ```bash
 cd "/home/lgbot/6-joint-robot (copy)"
 source /opt/ros/humble/setup.bash
@@ -120,9 +125,9 @@ export GZ_PARTITION=six_joint_demo
 export IGN_PARTITION=six_joint_demo
 export GZ_SIM_SYSTEM_PLUGIN_PATH=/opt/ros/humble/lib
 export IGN_GAZEBO_SYSTEM_PLUGIN_PATH=/opt/ros/humble/lib
-
-# Source the local MoveIt Servo overlay before launching.
-source /tmp/6-joint-servo-overlay/opt/ros/humble/share/moveit_servo/local_setup.bash
+if test -f /tmp/6-joint-servo-overlay/opt/ros/humble/share/moveit_servo/local_setup.bash; then
+  source /tmp/6-joint-servo-overlay/opt/ros/humble/share/moveit_servo/local_setup.bash
+fi
 
 ros2 launch six_joint_moveit_config servo.launch.py
 ```

@@ -195,16 +195,16 @@ def generate_launch_description():
         ),
 
         TimerAction(
-            period=5.0,
+            period=8.0,
             actions=[jsb]
         ),
 
         TimerAction(
-            period=7.0,
+            period=12.0,
             actions=[arm]
         ),
         TimerAction(
-            period=9.0,
+            period=16.0,
             actions=[velocity_controller]
         ),
     ])
